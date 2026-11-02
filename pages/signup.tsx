@@ -95,11 +95,11 @@ const SignupForm: FC<{ error?: string; product?: string }> = ({ error, product }
                     <label>Products</label>
                     <div class="checkbox-group">
                         <label>
-                            <input type="checkbox" name="product" value="equalify" checked={product !== 'reflow'} />
+                            <input type="checkbox" name="product" value="equalify" checked />
                             Equalify Dashboard
                         </label>
                         <label>
-                            <input type="checkbox" name="product" value="reflow" checked={product === 'reflow'} />
+                            <input type="checkbox" name="product" value="reflow" checked />
                             Equalify Iris
                         </label>
                     </div>
