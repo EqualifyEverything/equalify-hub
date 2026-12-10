@@ -664,7 +664,12 @@ ${rawMarkdown}`;
         throw new Error('Bedrock returned empty response');
     }
 
-    return polished;
+    // The prompt asks the model to keep the frontmatter, but it sometimes drops it (Dec 2026),
+    // which leaves the report undated and sorted last on /updates — so always restore the original
+    const frontmatterRe = /^\s*---\s*\n[\s\S]*?\n---\s*\n/;
+    const originalFrontmatter = rawMarkdown.match(frontmatterRe)?.[0];
+    if (!originalFrontmatter) return polished;
+    return `${originalFrontmatter.trim()}\n\n${polished.replace(frontmatterRe, '').trimStart()}`;
 }
 
 // ── Push to GitHub ────────────────────────────────────────────────────────────

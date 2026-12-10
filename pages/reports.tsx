@@ -194,6 +194,21 @@ function parseFrontmatter(content: string, fallbackTitle: string): { frontmatter
     return { frontmatter, body };
 }
 
+// Reports are named YYYY-MM.md — when frontmatter has no date, take it from the filename
+// so an undated report still sorts by month instead of falling to the bottom of /updates
+function applyFilenameDate(frontmatter: Frontmatter, filename: string): Frontmatter {
+    if (frontmatter.date) return frontmatter;
+    const m = filename.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/);
+    if (!m) return frontmatter;
+    const date = `${m[1]}-${m[2]}-${m[3] || '01'}`;
+    const dateFormatted = new Date(date + 'T00:00:00').toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+    return { ...frontmatter, date, dateFormatted };
+}
+
 // Convert filename to fallback title
 function filenameToTitle(filename: string): string {
     return filename
@@ -331,7 +346,7 @@ async function fetchDocFolder(folder: string, token: string): Promise<ReportList
                 if (fileData && fileData.content) {
                     const content = Buffer.from(fileData.content, 'base64').toString('utf-8');
                     const fallbackTitle = filenameToTitle(file.name);
-                    const { frontmatter } = parseFrontmatter(content, fallbackTitle);
+                    const frontmatter = applyFilenameDate(parseFrontmatter(content, fallbackTitle).frontmatter, file.name);
 
                     return {
                         name: file.name,
@@ -400,7 +415,9 @@ export async function reportsDocHandler(c: Context) {
         if (fileData && fileData.content) {
             const content = Buffer.from(fileData.content, 'base64').toString('utf-8');
             const fallbackTitle = filenameToTitle(filename);
-            const { frontmatter, body } = parseFrontmatter(content, fallbackTitle);
+            const parsed = parseFrontmatter(content, fallbackTitle);
+            const frontmatter = applyFilenameDate(parsed.frontmatter, filename);
+            const body = parsed.body;
 
             const report: ReportFile = {
                 name: filename,
